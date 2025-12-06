@@ -1,0 +1,85 @@
+<odoo>
+
+    <record id="view_spp_dms_file_version_tree" model="ir.ui.view">
+        <field name="name">view_spp_dms_file_version_tree</field>
+        <field name="model">spp.dms.file.version</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false">
+                <field name="version_number" string="Version" />
+                <field name="modification_date" string="Modified On" />
+                <field name="modification_user_id" string="Modified By" widget="many2one_avatar_user" />
+                <field name="human_size" string="Size" />
+                <field name="checksum" optional="hide" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_spp_dms_file_version_form" model="ir.ui.view">
+        <field name="name">view_spp_dms_file_version_form</field>
+        <field name="model">spp.dms.file.version</field>
+        <field name="arch" type="xml">
+            <form string="File Version" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="file_id" />
+                            <field name="version_number" />
+                            <field name="human_size" />
+                        </group>
+                        <group>
+                            <field name="modification_date" />
+                            <field name="modification_user_id" widget="many2one_avatar_user" />
+                            <field name="checksum" />
+                        </group>
+                    </group>
+                    <group>
+                        <field name="content" filename="name" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="search_spp_dms_file_version" model="ir.ui.view">
+        <field name="name">search_spp_dms_file_version</field>
+        <field name="model">spp.dms.file.version</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="file_id" />
+                <field name="modification_user_id" />
+                <filter string="Modification Date" name="filter_modification" date="modification_date" />
+                <group expand="0" string="Group By">
+                    <filter
+                        name="group_file"
+                        string="File"
+                        domain="[]"
+                        context="{'group_by':'file_id'}"
+                    />
+                    <filter
+                        name="group_user"
+                        string="Modified By"
+                        domain="[]"
+                        context="{'group_by':'modification_user_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_spp_dms_file_version" model="ir.actions.act_window">
+        <field name="name">File Versions</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">spp.dms.file.version</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No file versions found.
+            </p>
+            <p>
+                File versions are created automatically when file content is modified.
+            </p>
+        </field>
+    </record>
+
+</odoo>

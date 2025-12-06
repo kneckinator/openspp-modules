@@ -68,6 +68,18 @@ class SPPDMSFile(models.Model):
         index="btree",
     )
 
+    version_ids = fields.One2many(
+        comodel_name="spp.dms.file.version",
+        inverse_name="file_id",
+        string="Versions",
+        readonly=True,
+    )
+    version_count = fields.Integer(
+        string="Version Count",
+        compute="_compute_version_count",
+        store=True,
+    )
+
     image_1920 = fields.Image(compute="_compute_image_1920", store=True, readonly=False)
     color = fields.Integer(default=0)
 
@@ -177,3 +189,59 @@ class SPPDMSFile(models.Model):
     def _compute_human_size(self):
         for item in self:
             item.human_size = human_size(item.size)
+
+    @api.depends("version_ids")
+    def _compute_version_count(self):
+        for record in self:
+            record.version_count = len(record.version_ids)
+
+    def _create_version(self):
+        """Create a version record for the current file content."""
+        version_model = self.env["spp.dms.file.version"]
+        for record in self:
+            if not record.content_file:
+                continue
+            # Get the next version number
+            max_version = max(record.version_ids.mapped("version_number") or [0])
+            version_model.create({
+                "file_id": record.id,
+                "version_number": max_version + 1,
+                "content": record.content_file,
+                "modification_date": fields.Datetime.now(),
+                "modification_user_id": self.env.user.id,
+            })
+
+    def write(self, vals):
+        """Override write to create a version when file content changes."""
+        # Check if content is being updated
+        if "content_file" in vals and vals.get("content_file"):
+            # Create versions for existing records before updating
+            for record in self:
+                if record.content_file:
+                    # Only create version if content actually changed
+                    new_checksum = self._get_checksum(base64.b64decode(vals["content_file"] or ""))
+                    if record.checksum != new_checksum:
+                        record._create_version()
+        return super().write(vals)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Override create to save initial version."""
+        records = super().create(vals_list)
+        # Create initial version for each new file
+        for record in records:
+            if record.content_file:
+                record._create_version()
+        return records
+
+    def action_view_versions(self):
+        """Open a view showing all versions of this file."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": f"Versions of {self.name}",
+            "res_model": "spp.dms.file.version",
+            "view_mode": "tree,form",
+            "domain": [("file_id", "=", self.id)],
+            "context": {"default_file_id": self.id},
+        }

@@ -3,7 +3,7 @@
 {
     "name": "OpenSPP Document Management System",
     "category": "OpenSPP",
-    "version": "17.0.1.3.1",
+    "version": "17.0.1.4.0",
     "sequence": 1,
     "author": "OpenSPP.org",
     "website": "https://github.com/OpenSPP/openspp-modules",
@@ -21,6 +21,7 @@
         "views/main_view.xml",
         "views/dms_directory_views.xml",
         "views/dms_file_views.xml",
+        "views/dms_file_version_views.xml",
         "views/dms_category_views.xml",
     ],
     "assets": {
